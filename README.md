@@ -31,9 +31,20 @@ uv run mypy tests
 uv run pytest
 ```
 
+Pre-commit runs ruff and mypy through uv, the same as CI. Set it up once:
+```bash
+uv run pre-commit install
+uv run pre-commit run --all-files   # check the whole repo
+```
+
 ## Layout
 - `services/`: deployable services (gateway, orchestrator, MCP servers, workers)
 - `packages/`: shared libraries (contracts, adapters, retrieval, security)
+- `tenants/`: per-tenant config bundles, policy packs and prompt packs
+- `prompts/`: base prompt packs with versions
+- `migrations/`: Alembic migrations
+- `evals/`: evaluation suites (golden, injection, concurrency, isolation)
+- `chaos/`: load scripts, model stub and fault scenarios
+- `infra/`: Terraform, Helm charts and environment values
 - `docs/adr/`: architecture decision records
 - `tests/`: tests
-- `infra/`: infrastructure

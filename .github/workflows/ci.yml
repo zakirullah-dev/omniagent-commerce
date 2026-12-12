@@ -25,7 +25,7 @@ jobs:
         run: uv run ruff format --check .
 
       - name: Mypy
-        run: uv run mypy tests
+        run: uv run mypy tests services
 
       - name: Pytest
         run: uv run pytest

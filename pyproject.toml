@@ -4,13 +4,16 @@ version = "0.1.0"
 description = "Multi-tenant, multi-agent platform for omnichannel retail"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "gateway",
+]
 
 [tool.uv]
 package = false
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.1",
     "mypy>=2.4.1",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
@@ -29,5 +32,13 @@ python_version = "3.12"
 strict = true
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "services"]
 addopts = "-ra"
+[tool.uv.workspace]
+members = ["services/*"]
+
+[tool.uv.sources]
+gateway = { workspace = true }
+
+[tool.ruff.lint.isort]
+known-first-party = ["gateway"]

@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "gateway",
+    "model-stub",
 ]
 
 [tool.uv]
@@ -39,6 +40,7 @@ members = ["services/*"]
 
 [tool.uv.sources]
 gateway = { workspace = true }
+model-stub = {workspace = true}
 
 [tool.ruff.lint.isort]
-known-first-party = ["gateway"]
+known-first-party = ["gateway", "model_stub"]

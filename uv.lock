@@ -5,6 +5,7 @@ requires-python = "==3.12.*"
 [manifest]
 members = [
     "gateway",
+    "mock-shop",
     "model-stub",
     "omniagent-commerce",
 ]
@@ -251,6 +252,17 @@ wheels = [
 ]
 
 [[package]]
+name = "mock-shop"
+version = "0.1.0"
+source = { editable = "services/mock-shop" }
+dependencies = [
+    { name = "fastapi" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "fastapi", specifier = ">=0.120" }]
+
+[[package]]
 name = "model-stub"
 version = "0.1.0"
 source = { editable = "services/model-stub" }
@@ -307,6 +319,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "gateway" },
+    { name = "mock-shop" },
     { name = "model-stub" },
 ]
 
@@ -322,6 +335,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "gateway", editable = "services/gateway" },
+    { name = "mock-shop", editable = "services/mock-shop" },
     { name = "model-stub", editable = "services/model-stub" },
 ]
 

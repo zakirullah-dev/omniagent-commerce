@@ -7,6 +7,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "gateway",
     "model-stub",
+    "mock-shop",
 ]
 
 [tool.uv]
@@ -41,6 +42,7 @@ members = ["services/*"]
 [tool.uv.sources]
 gateway = { workspace = true }
 model-stub = {workspace = true}
+mock-shop = {workspace = true}
 
 [tool.ruff.lint.isort]
-known-first-party = ["gateway", "model_stub"]
+known-first-party = ["gateway","mock_shop", "model_stub"]

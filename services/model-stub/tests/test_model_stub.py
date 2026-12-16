@@ -27,7 +27,14 @@ def test_messages_returns_fixed_reply() -> None:
 
 def test_messages_rejects_bad_request() -> None:
     response = client.post("/v1/messages", json={"model": "claude-test"})
-    assert response.status_code == 422
+    assert response.status_code == 400
+    assert response.json() == {
+        "type": "error",
+        "error": {
+            "type": "invalid_request_error",
+            "message": "Stub: the request is missing fields or has wrong types.",
+        },
+    }
 
 
 REQUEST = {

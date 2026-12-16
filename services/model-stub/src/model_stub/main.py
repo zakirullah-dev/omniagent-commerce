@@ -7,7 +7,8 @@ A test can ask for a "bad day" with the x-stub-mode header.
 
 from typing import Annotated, Any, Literal
 
-from fastapi import FastAPI, Header
+from fastapi import FastAPI, Header, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
@@ -33,6 +34,21 @@ class MessagesRequest(BaseModel):
     model: str
     max_tokens: int
     messages: list[Message]
+
+
+@app.exception_handler(RequestValidationError)
+async def bad_request_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """Answer a broken request the way the real API does: 400 invalid_request_error."""
+    return JSONResponse(
+        status_code=400,
+        content={
+            "type": "error",
+            "error": {
+                "type": "invalid_request_error",
+                "message": "Stub: the request is missing fields or has wrong types.",
+            },
+        },
+    )
 
 
 @app.get("/health")

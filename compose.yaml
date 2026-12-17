@@ -36,7 +36,29 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+  model-stub:
+    build:
+      context: .
+      dockerfile: services/model-stub/Dockerfile
+    ports:
+      - "8001:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
+  mock-shop:
+    build:
+      context: .
+      dockerfile: services/mock-shop/Dockerfile
+    ports:
+      - "8002:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 volumes:
   pgdata:
   qdrantdata:

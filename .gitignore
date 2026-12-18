@@ -12,3 +12,10 @@ __pycache__/
 # Editor and system files
 .vscode/
 .DS_Store
+
+# Terraform: downloaded plugins, state and variable values (can hold secrets)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log

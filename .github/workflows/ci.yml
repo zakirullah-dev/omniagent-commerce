@@ -8,6 +8,26 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
+
+    # A throwaway Postgres just for this CI run, same version as compose.yaml.
+    services:
+      postgres:
+        image: postgres:16.16
+        env:
+          POSTGRES_USER: omni
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: omni
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U omni -d omni"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql+psycopg://omni:ci_only_password@localhost:5432/omni
+
     steps:
       - uses: actions/checkout@v5
 
@@ -26,6 +46,9 @@ jobs:
 
       - name: Mypy
         run: uv run mypy tests services
+
+      - name: Database migrations
+        run: uv run alembic upgrade head
 
       - name: Pytest
         run: uv run pytest

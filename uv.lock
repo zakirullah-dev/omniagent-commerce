@@ -168,10 +168,16 @@ version = "0.1.0"
 source = { editable = "services/gateway" }
 dependencies = [
     { name = "fastapi" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "sqlalchemy" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "fastapi", specifier = ">=0.120" }]
+requires-dist = [
+    { name = "fastapi", specifier = ">=0.120" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.10" },
+    { name = "sqlalchemy", specifier = ">=2.1.10" },
+]
 
 [[package]]
 name = "h11"

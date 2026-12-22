@@ -69,3 +69,16 @@ def test_app_cannot_add_tenants(engine: Engine) -> None:
                 text("INSERT INTO core.tenant (tenant_id, name, region) VALUES (:id, 'X', 'x')"),
                 {"id": uuid.uuid4()},
             )
+
+
+def test_table_owner_sees_nothing_without_a_tenant(engine: Engine) -> None:
+    with engine.connect() as conn:
+        # Lend the table to an ordinary owner, because a superuser skips every row rule.
+        conn.execute(text("CREATE ROLE probe_owner"))
+        conn.execute(text("GRANT USAGE ON SCHEMA core TO probe_owner"))
+        conn.execute(text("ALTER TABLE core.tenant OWNER TO probe_owner"))
+        conn.execute(text("SET LOCAL ROLE probe_owner"))
+        rows = conn.execute(text("SELECT tenant_id FROM core.tenant")).all()
+        # Undo everything above: the role, the grant and the new owner.
+        conn.rollback()
+    assert rows == []

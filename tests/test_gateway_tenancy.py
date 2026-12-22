@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 
+from gateway.db import get_engine
 from gateway.main import app
 
 SHOP_A = uuid.UUID("00000000-0000-0000-0000-0000000000a1")
@@ -64,3 +65,19 @@ def test_request_without_tenant_is_rejected(client: TestClient) -> None:
 def test_bad_tenant_id_is_rejected(client: TestClient) -> None:
     response = client.get("/tenant", headers={"X-Tenant-Id": "not-a-uuid"})
     assert response.status_code == 422
+
+
+def test_reused_connection_forgets_the_last_shop(client: TestClient) -> None:
+    with get_engine().begin() as conn:
+        first_pid = conn.execute(text("SELECT pg_backend_pid()")).scalar_one()
+
+    response = client.get("/tenant", headers={"X-Tenant-Id": str(SHOP_A)})
+    assert response.json()["name"] == "Gateway Shop A"
+
+    # Borrow the connection again, this time without naming a shop.
+    with get_engine().begin() as conn:
+        second_pid = conn.execute(text("SELECT pg_backend_pid()")).scalar_one()
+        rows = conn.execute(text("SELECT tenant_id FROM core.tenant")).all()
+
+    assert second_pid == first_pid  # the same connection really was reused
+    assert rows == []

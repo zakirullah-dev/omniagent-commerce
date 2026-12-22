@@ -27,7 +27,8 @@ jobs:
 
     env:
       DATABASE_URL: postgresql+psycopg://omni:ci_only_password@localhost:5432/omni
-
+      APP_DB_PASSWORD: ci_only_app_password
+      APP_DATABASE_URL: postgresql+psycopg://app_user:ci_only_app_password@localhost:5432/omni
     steps:
       - uses: actions/checkout@v5
 

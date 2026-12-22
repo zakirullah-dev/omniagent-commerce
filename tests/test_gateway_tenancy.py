@@ -17,8 +17,8 @@ SHOP_B = uuid.UUID("00000000-0000-0000-0000-0000000000b1")
 @pytest.fixture
 def client() -> Iterator[TestClient]:
     url = os.environ.get("DATABASE_URL")
-    if url is None:
-        pytest.skip("DATABASE_URL is not set: start Postgres and run the migrations first")
+    if url is None or "APP_DATABASE_URL" not in os.environ:
+        pytest.skip("Database URLs are not set: start Postgres and run the migrations first")
     engine = create_engine(url)
     # Add two shops as the admin user, who is not stopped by row-level security.
     with engine.begin() as conn:

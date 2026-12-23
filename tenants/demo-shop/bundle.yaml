@@ -1,0 +1,7 @@
+schema_version: 1
+version: 1
+tenant_id: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+name: Demo Shop
+languages: [en, ar]
+currency: USD
+refund_limit_minor: 5000

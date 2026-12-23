@@ -4,7 +4,8 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /bin/uv
 
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
-COPY services ./services
+COPY services ./services 
+COPY packages ./packages
 RUN uv sync --locked --no-dev --package mock-shop
 
 EXPOSE 8000

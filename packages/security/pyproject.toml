@@ -1,0 +1,13 @@
+[project]
+name = "security"
+version = "0.1.0"
+description = "Checks and seals the files our services must be able to trust"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pydantic>=2.12",
+    "pyyaml>=6.0.3",
+]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.12"]
+build-backend = "uv_build"

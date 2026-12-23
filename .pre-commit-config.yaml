@@ -21,7 +21,7 @@ repos:
       # Mirrors the CI mypy step; widen the targets here and in CI together.
       - id: mypy
         name: mypy
-        entry: uv run mypy tests services
+        entry: uv run mypy tests services packages
         language: system
         types_or: [python, pyi]
         pass_filenames: false

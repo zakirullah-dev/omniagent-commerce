@@ -46,7 +46,7 @@ jobs:
         run: uv run ruff format --check .
 
       - name: Mypy
-        run: uv run mypy tests services
+        run: uv run mypy tests services packages
 
       - name: Database migrations
         run: uv run alembic upgrade head

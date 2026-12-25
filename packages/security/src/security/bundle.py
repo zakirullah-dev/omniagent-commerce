@@ -1,16 +1,19 @@
 """Shop settings bundle: one small file per shop, checked before anyone uses it."""
 
+from pathlib import Path
 from typing import Annotated, Literal
 from uuid import UUID
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
+from security.signing import verify
+
 LanguageCode = Annotated[str, Field(pattern=r"^[a-z]{2}$")]
 
 
 class TenantBundle(BaseModel):
-    """The settings one shop is allowed to have. Anything ese is refused."""
+    """The settings one shop is allowed to have. Anything else is refused."""
 
     model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
 
@@ -26,3 +29,18 @@ class TenantBundle(BaseModel):
 def parse_bundle(raw: bytes) -> TenantBundle:
     """Parse a shop settings bundle from YAML."""
     return TenantBundle.model_validate(yaml.safe_load(raw))
+
+
+class WrongTenantError(Exception):
+    """The file is genuine, but it belongs to another shop."""
+
+
+def load_bundle(path: Path, tenant_id: UUID, public_key: str) -> TenantBundle:
+    """Check the seal first, then the values, then that this is the right shop's file."""
+    raw = path.read_bytes()
+    signature = path.with_name(path.name + ".sig").read_text().strip()
+    verify(raw, signature, public_key)
+    bundle = parse_bundle(raw)
+    if bundle.tenant_id != tenant_id:
+        raise WrongTenantError(f"Expected {tenant_id}, but the file is for {bundle.tenant_id}")
+    return bundle

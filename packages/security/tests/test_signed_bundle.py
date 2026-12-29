@@ -1,5 +1,6 @@
 """A settings file is loaded only if its seal is unbroken and it is the right shop's file."""
 
+import hashlib
 from pathlib import Path
 from uuid import UUID
 
@@ -24,7 +25,9 @@ def signed_file(tmp_path: Path) -> Path:
 
 
 def test_untouched_file_loads(signed_file: Path) -> None:
-    assert load_bundle(signed_file, DEMO_SHOP, PUBLIC_KEY).refund_limit_minor == 5000
+    bundle, fingerprint = load_bundle(signed_file, DEMO_SHOP, PUBLIC_KEY)
+    assert bundle.refund_limit_minor == 5000
+    assert fingerprint == hashlib.sha256(signed_file.read_bytes()).hexdigest()
 
 
 def test_changed_refund_limit_is_refused(signed_file: Path) -> None:

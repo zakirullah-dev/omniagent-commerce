@@ -1,5 +1,6 @@
 """Shop settings bundle: one small file per shop, checked before anyone uses it."""
 
+import hashlib
 from pathlib import Path
 from typing import Annotated, Literal
 from uuid import UUID
@@ -35,12 +36,12 @@ class WrongTenantError(Exception):
     """The file is genuine, but it belongs to another shop."""
 
 
-def load_bundle(path: Path, tenant_id: UUID, public_key: str) -> TenantBundle:
-    """Check the seal first, then the values, then that this is the right shop's file."""
+def load_bundle(path: Path, tenant_id: UUID, public_key: str) -> tuple[TenantBundle, str]:
+    """Check the seal, the values and the shop. Return the settings and the file's fingerprint"""
     raw = path.read_bytes()
     signature = path.with_name(path.name + ".sig").read_text().strip()
     verify(raw, signature, public_key)
     bundle = parse_bundle(raw)
     if bundle.tenant_id != tenant_id:
         raise WrongTenantError(f"Expected {tenant_id}, but the file is for {bundle.tenant_id}")
-    return bundle
+    return bundle, hashlib.sha256(raw).hexdigest()
